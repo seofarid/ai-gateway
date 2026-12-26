@@ -1,0 +1,7 @@
+<footer class="site-footer">
+    <span>&copy; {{ app_year }} AI Gateway by Farid</span>
+    <span class="footer-sep">&bull;</span>
+    <span>Engine: {% if engine_mode == 'vllm' %}vLLM GPU ({{ backend_nodes }} Node){% else %}Ollama{% endif %}</span>
+    <span class="footer-sep">&bull;</span>
+    <span>Secured Self-Hosted AI Control Panel</span>
+</footer>

@@ -1,0 +1,8 @@
+.env
+docker-compose.tunnel-override.yml
+__pycache__/
+*.pyc
+*.db
+*.zip
+NOTES
+app/data/

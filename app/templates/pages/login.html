@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+{% block title %}AI Gateway by Farid - Login{% endblock %}
+{% block body_class %}center-page{% endblock %}
+
+{% block content %}
+<main class="card login-card glow-card">
+  <div class="brand-badge">Farid AI Control Panel</div>
+  <h1 class="brand-title">AI Gateway by Farid</h1>
+  <p class="muted">Private Multimodal AI Studio &amp; OpenAI-Compatible API Server</p>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login" class="stack">
+    <label for="password">Administrator Password</label>
+    <input type="password" id="password" name="password" required autofocus autocomplete="current-password">
+    <button type="submit" class="btn btn-primary full-width">Unlock AI Gateway</button>
+  </form>
+
+  <div class="login-footer">&copy; {{ app_year }} Powered &amp; Engineered by Farid</div>
+</main>
+{% endblock %}

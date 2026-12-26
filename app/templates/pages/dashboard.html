@@ -1,0 +1,117 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+  {% if must_change_password %}
+  <div class="alert alert-warn row-between">
+    <span>Security Warning: You are still using the default password.</span>
+    <a href="/settings" class="btn btn-small btn-primary">Change Password</a>
+  </div>
+  {% endif %}
+
+  {% if custom_domain_cfg and custom_domain_cfg.enabled and custom_domain_cfg.domain %}
+  <div class="alert alert-success row-between">
+    <span>Custom Subdomain Active: <code>https://{{ custom_domain_cfg.domain }}</code> ({{ custom_domain_cfg.mode }})</span>
+    <a href="/settings#custom-domain-section" class="btn btn-small btn-secondary">Configure</a>
+  </div>
+  {% endif %}
+
+  <div id="toast" class="alert hidden"></div>
+
+  <div class="row-between stats-header">
+    <span class="muted">Real-Time System Telemetry</span>
+    <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+  </div>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">CPU Usage</span>
+      <strong id="stat-cpu" class="stat-value">--</strong>
+      <span id="stat-cores" class="muted">-- Cores</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">RAM Usage</span>
+      <strong id="stat-ram" class="stat-value">--</strong>
+      <span id="stat-ram-sub" class="muted">-- GB</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Storage Free</span>
+      <strong id="stat-disk" class="stat-value">-- GB</strong>
+      <span id="stat-disk-sub" class="muted">--% used</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Farid API Analytics</span>
+      <strong id="stat-reqs" class="stat-value">0 reqs</strong>
+      <span id="stat-keys" class="muted">0 live &bull; 0 Keys &bull; 0 tokens</span>
+    </div>
+  </section>
+
+  <section class="overview-grid">
+    <a href="/chat" class="card quick-card">
+      <h3>Farid AI Playground &rarr;</h3>
+      <p class="muted">Multi-turn chat, Verified Quran Lookup, Google Search, Image Vision, PDF/DOCX &amp; voice.</p>
+    </a>
+    <a href="/models" class="card quick-card">
+      <h3>Model Manager &rarr;</h3>
+      <p class="muted">Install Gemma 4 / Qwen models, search Hugging Face GGUF live, or free RAM.</p>
+    </a>
+    <a href="/api-keys" class="card quick-card">
+      <h3>API Keys &amp; Quotas &rarr;</h3>
+      <p class="muted">Create <code>farid_...</code> keys with daily quotas, IP allowlists, expiry &amp; rate limits.</p>
+    </a>
+    <a href="/logs" class="card quick-card">
+      <h3>API Logs &amp; Docs &rarr;</h3>
+      <p class="muted">Inspect live API request logs, token accounting, latency metrics &amp; integration guides.</p>
+    </a>
+  </section>
+
+  <section class="two-col-grid">
+    <div class="card">
+      <div class="row-between">
+        <h2>Backend Cluster Health</h2>
+        <a href="/settings" class="btn btn-small">Settings</a>
+      </div>
+      <div id="dash-backends-list" class="summary-list">
+        <div class="muted">Checking backend nodes...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h2>7-Day API Traffic</h2>
+        <a href="/logs" class="btn btn-small">View Logs</a>
+      </div>
+      <div id="dash-analytics-box" class="summary-list">
+        <div class="muted">Loading traffic analytics...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two-col-grid">
+    <div class="card">
+      <div class="row-between">
+        <h2>Installed Models</h2>
+        <a href="/models" class="btn btn-small">Manage</a>
+      </div>
+      <div id="dash-models-list" class="summary-list">
+        <div class="muted">Loading models...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h2>Recent Conversations</h2>
+        <a href="/chat" class="btn btn-small">Open Chat</a>
+      </div>
+      <div id="dash-chats-list" class="summary-list">
+        <div class="muted">Loading recent chats...</div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/dashboard.js" defer></script>
+{% endblock %}

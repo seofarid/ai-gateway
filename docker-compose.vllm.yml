@@ -1,0 +1,81 @@
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:latest}
+    container_name: ai_vllm
+    restart: unless-stopped
+    ipc: host
+    expose:
+      - "8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+    command:
+      - "--model"
+      - "${VLLM_MODEL:-Qwen/Qwen3-8B}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--gpu-memory-utilization"
+      - "${VLLM_GPU_MEM:-0.90}"
+      - "--max-model-len"
+      - "${VLLM_MAX_MODEL_LEN:-16384}"
+      - "--max-num-seqs"
+      - "${VLLM_MAX_NUM_SEQS:-256}"
+      - "--enable-prefix-caching"
+      - "--enable-chunked-prefill"
+      - "--kv-cache-dtype"
+      - "${VLLM_KV_DTYPE:-auto}"
+      - "--tensor-parallel-size"
+      - "${VLLM_TP_SIZE:-1}"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  gateway:
+    build:
+      context: ./app
+    container_name: ai_gateway
+    restart: unless-stopped
+    depends_on:
+      - vllm
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "47821", "--workers", "${GATEWAY_WORKERS:-4}", "--no-server-header"]
+    ports:
+      - "${APP_PORT:-47821}:47821"
+    env_file:
+      - .env
+    volumes:
+      - panel_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:47821/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: ai_tunnel
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    command: tunnel --no-autoupdate --url http://gateway:47821
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hf_cache:
+  panel_data:

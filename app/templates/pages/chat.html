@@ -1,0 +1,127 @@
+{% extends "layouts/base.html" %}
+{% block title %}Farid AI Studio - Playground{% endblock %}
+{% block body_class %}playground-body{% endblock %}
+
+{% block content %}
+<div class="mobile-toolbar">
+  <button type="button" id="mobile-menu-btn" class="btn btn-small btn-secondary">Menu &amp; Chats</button>
+  <span id="mobile-active-model" class="muted mobile-model-badge"></span>
+  <button type="button" id="mobile-new-chat-btn" class="btn btn-small btn-primary">+ New</button>
+</div>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+<div class="playground-shell">
+  <aside id="playground-sidebar" class="playground-sidebar">
+    <div class="sidebar-top-row">
+      <button type="button" id="new-chat-btn" class="btn btn-primary full-width">+ New Chat</button>
+      <button type="button" id="close-sidebar-btn" class="btn btn-small btn-secondary mobile-only">Close</button>
+    </div>
+
+    <div class="sidebar-section">
+      <label for="chat-model-select">Active Model</label>
+      <select id="chat-model-select" class="full-width"></select>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="row-between">
+        <label for="fast-mode-toggle">Fast Mode (No Thinking)</label>
+        <input type="checkbox" id="fast-mode-toggle" checked>
+      </div>
+      <div class="row-between">
+        <label for="quran-lookup-toggle">Verified Quran Lookup</label>
+        <input type="checkbox" id="quran-lookup-toggle" checked>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="row-between">
+        <label for="preset-select">Prompt Preset</label>
+      </div>
+      <select id="preset-select" class="full-width">
+        <option value="">Load Preset...</option>
+      </select>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="row-between">
+        <label for="system-prompt-input">Dynamic System Instructions</label>
+        <button type="button" id="save-default-prompt-btn" class="btn btn-small">Save Default</button>
+      </div>
+      <textarea id="system-prompt-input" rows="3"
+        placeholder="Write any custom instructions dynamically...">{{ default_system_prompt }}</textarea>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="row-between">
+        <label for="temp-slider">Temperature</label>
+        <span id="temp-value" class="muted">0.7</span>
+      </div>
+      <input type="range" id="temp-slider" min="0" max="2" step="0.1" value="0.7">
+
+      <div class="row-between">
+        <label for="max-tokens-slider">Max Tokens</label>
+        <span id="max-tokens-value" class="muted">2048</span>
+      </div>
+      <input type="range" id="max-tokens-slider" min="128" max="8192" step="128" value="2048">
+
+      <div class="row-between">
+        <label for="top-p-slider">Top-P</label>
+        <span id="top-p-value" class="muted">0.95</span>
+      </div>
+      <input type="range" id="top-p-slider" min="0.1" max="1" step="0.05" value="0.95">
+    </div>
+
+    <div class="sidebar-history-wrap">
+      <div class="muted history-heading">Saved Conversations</div>
+      <input type="search" id="history-search-input" class="search-input" placeholder="Search chats...">
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </aside>
+
+  <main class="playground-main">
+    <div id="messages-container" class="messages-container">
+      <div class="empty-chat-state">
+        <div class="brand-badge">Farid AI Studio</div>
+        <h2>Ask Anything, Upload Images or Documents</h2>
+        <p class="muted">
+          Supports multi-turn vision memory, Verified Quran Lookup, Live Google Search, drag &amp; drop files, voice
+          input/output, message edit/regenerate, and PDF/DOCX/Code analysis.
+        </p>
+      </div>
+    </div>
+
+    <div id="attachment-bar" class="attachment-bar hidden">
+      <img id="attachment-thumb" class="attachment-thumb hidden" alt="Preview">
+      <span id="attachment-name" class="attachment-label"></span>
+      <button type="button" id="remove-file-btn" class="btn btn-small btn-danger">Remove</button>
+    </div>
+
+    <form id="chat-form" class="chat-composer">
+      <input type="file" id="file-input" class="hidden"
+        accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.md,.csv,.json,.py,.php,.js,.ts,.html,.css,.sql,.xml,.yaml,.yml,.log,.sh">
+      <div class="composer-tools">
+        <button type="button" id="attach-btn" class="btn btn-secondary"
+          title="Upload Image, PDF, DOCX, or Code File">Attach</button>
+        <select id="voice-lang-select" class="voice-select" title="Voice Language">
+          <option value="bn-BD">BN</option>
+          <option value="en-US">EN</option>
+        </select>
+        <button type="button" id="mic-btn" class="btn btn-secondary" title="Voice Input">Mic</button>
+        <button type="button" id="web-search-btn" class="btn btn-secondary" title="Toggle Live Google Search">Google: OFF</button>
+      </div>
+      <textarea id="prompt-input" rows="2" placeholder="Type your message (Enter to send, Shift+Enter for newline)..."></textarea>
+      <button type="button" id="stop-btn" class="btn btn-danger send-btn hidden">Stop</button>
+      <button type="submit" id="send-btn" class="btn btn-primary send-btn">Send</button>
+    </form>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/markdown.js" defer></script>
+<script src="/static/voice.js" defer></script>
+<script src="/static/chat_messages.js" defer></script>
+<script src="/static/chat_history.js" defer></script>
+<script src="/static/chat.js" defer></script>
+{% endblock %}

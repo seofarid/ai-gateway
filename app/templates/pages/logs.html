@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+{% block title %}API Request Logs - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+    <div id="toast" class="alert hidden"></div>
+
+    <section class="card">
+        <div class="row-between">
+            <h2>API Request Audit Logs &amp; Token Analytics</h2>
+            <div class="row-actions">
+                <button type="button" id="export-logs-csv" class="btn btn-small">Export CSV</button>
+                <button type="button" id="export-logs-json" class="btn btn-small">Export JSON</button>
+            </div>
+        </div>
+        <p class="muted">Tracks key usage, IP, model, latency, HTTP status, and token consumption (never stores prompt/response contents).</p>
+
+        <form id="logs-filter-form" class="row-form">
+            <select id="logs-status-filter">
+                <option value="">All Statuses</option>
+                <option value="ok">Success (2xx/3xx)</option>
+                <option value="error">Errors (4xx/5xx)</option>
+            </select>
+            <input type="text" id="logs-model-filter" placeholder="Filter by model (e.g. gemma4)">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <button type="button" id="logs-refresh-btn" class="btn btn-secondary">Refresh</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time (UTC)</th>
+                        <th>Key</th>
+                        <th>IP</th>
+                        <th>Endpoint</th>
+                        <th>Model</th>
+                        <th>Status</th>
+                        <th>Latency</th>
+                        <th>Tokens</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="row-between pagination-row">
+            <span id="logs-summary-text" class="muted">Showing 0 logs</span>
+            <div class="row-actions">
+                <button type="button" id="logs-prev-btn" class="btn btn-small btn-secondary" disabled>Previous</button>
+                <button type="button" id="logs-next-btn" class="btn btn-small btn-secondary" disabled>Next</button>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/logs.js" defer></script>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "layouts/base.html" %}
+{% block title %}Settings - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+    {% if must_change_password %}
+    <div id="default-pw-banner" class="alert alert-warn">
+        Security Warning: You are still using the auto-generated default password. Please change it below.
+    </div>
+    {% endif %}
+
+    <div id="toast" class="alert hidden"></div>
+
+    <section class="two-col-grid">
+        <div class="card">
+            <h2>Admin Security &amp; Backup</h2>
+            <form id="password-form" class="stack">
+                <label class="limit-field">
+                    <span>Current Password</span>
+                    <input type="password" id="current-password" required autocomplete="current-password">
+                </label>
+                <label class="limit-field">
+                    <span>New Password (min 10 chars)</span>
+                    <input type="password" id="new-password" minlength="10" required autocomplete="new-password">
+                </label>
+                <div class="row-actions">
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                    <button type="button" id="revoke-sessions-btn" class="btn btn-warn">Revoke Other Sessions</button>
+                    <button type="button" id="download-backup-btn" class="btn btn-secondary">Export Backup</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Server &amp; Engine Info</h2>
+            <div class="summary-list">
+                <div class="summary-row">
+                    <span class="muted">Engine Mode</span>
+                    <strong id="srv-engine">{% if engine_mode == 'vllm' %}vLLM GPU{% else %}Ollama{% endif %}</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Backend Nodes</span>
+                    <strong id="srv-backends">{{ backend_nodes }}</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">CPU Cores</span>
+                    <strong id="srv-cores">--</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">RAM Total / Used</span>
+                    <strong id="srv-ram">--</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Free Disk</span>
+                    <strong id="srv-disk">--</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="custom-domain-section" class="card">
+        <div class="row-between">
+            <h2>Optional Custom Subdomain (Alternative to Cloudflare Tunnel)</h2>
+            <span id="cd-tunnel-badge" class="badge">Tunnel: Checking...</span>
+        </div>
+        <p class="muted">
+            Disabled by default. Enable this only when pointing your own subdomain (e.g. <code>ai.yourdomain.com</code>)
+            via DNS <code>A</code> record to this server, either with built-in Caddy Auto-HTTPS or your existing Nginx/Apache proxy.
+        </p>
+
+        <form id="custom-domain-form" class="limits-box">
+            <div class="limit-grid">
+                <label class="checkbox-field">
+                    <input type="checkbox" id="cd-enabled">
+                    <span>Enable Custom Subdomain (Off by default)</span>
+                </label>
+                <label class="limit-field">
+                    <span>Your Existing Subdomain</span>
+                    <input type="text" id="cd-domain" placeholder="ai.yourdomain.com">
+                </label>
+                <label class="limit-field">
+                    <span>HTTPS Proxy System</span>
+                    <select id="cd-mode">
+                        <option value="caddy">Built-in Caddy (Auto Let's Encrypt SSL)</option>
+                        <option value="external">External Reverse Proxy (Nginx / Apache)</option>
+                    </select>
+                </label>
+                <label class="limit-field">
+                    <span>TLS Notice Email (optional)</span>
+                    <input type="email" id="cd-email" placeholder="admin@yourdomain.com">
+                </label>
+                <label class="limit-field">
+                    <span>Trusted Proxy Header Mode</span>
+                    <select id="cd-trust-mode">
+                        <option value="auto">Auto (Smart Tunnel + Proxy)</option>
+                        <option value="reverse_proxy">Reverse Proxy (X-Real-IP / XFF)</option>
+                        <option value="cloudflare">Cloudflare (CF-Connecting-IP)</option>
+                        <option value="none">Direct Socket Only (No Proxy Headers)</option>
+                    </select>
+                </label>
+            </div>
+            <div class="row-actions">
+                <button type="submit" class="btn btn-primary">Save Subdomain Settings</button>
+                <button type="button" id="cd-check-dns-btn" class="btn btn-secondary">Check DNS &amp; HTTPS</button>
+            </div>
+        </form>
+
+        <div id="cd-dns-result" class="alert hidden"></div>
+
+        <div class="code-tabs">
+            <button type="button" class="btn btn-small cd-tab-btn active" data-tab="caddy">Caddyfile (Auto SSL)</button>
+            <button type="button" class="btn btn-small cd-tab-btn" data-tab="nginx">Nginx Config</button>
+            <button type="button" class="btn btn-small cd-tab-btn" data-tab="apache">Apache VHost</button>
+            <button type="button" class="btn btn-small cd-tab-btn" data-tab="docker">Activation Command</button>
+            <button type="button" id="cd-copy-config-btn" class="btn btn-small btn-secondary">Copy</button>
+        </div>
+        <pre id="cd-config-box" class="output-box"></pre>
+    </section>
+
+    <section class="card">
+        <h2>Global Default System Instructions</h2>
+        <p class="muted">Automatically pre-filled on every new Playground conversation across all your devices.</p>
+        <form id="default-prompt-form" class="stack">
+            <textarea id="default-system-prompt" rows="4"
+                placeholder="Enter your default instructions...">{{ default_system_prompt }}</textarea>
+            <div>
+                <button type="submit" class="btn btn-secondary">Save Default Instructions</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Prompt Presets Library</h2>
+        <p class="muted">Reusable system instructions available inside the AI Playground sidebar.</p>
+        <form id="presets-form" class="limits-box">
+            <div class="stack">
+                <input type="text" id="preset-name-input" placeholder="Preset name (e.g. Laravel Expert)" required>
+                <textarea id="preset-prompt-input" rows="3" placeholder="System prompt instructions..." required></textarea>
+                <div>
+                    <button type="submit" class="btn btn-primary">Save Preset</button>
+                </div>
+            </div>
+        </form>
+        <div id="presets-list" class="summary-list"></div>
+    </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/settings.js" defer></script>
+{% endblock %}

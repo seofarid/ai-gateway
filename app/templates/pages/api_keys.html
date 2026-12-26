@@ -1,0 +1,178 @@
+{% extends "layouts/base.html" %}
+{% block title %}API Keys &amp; Quotas - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+    <div id="toast" class="alert hidden"></div>
+
+    <section class="card">
+        <h2>Global API Safety Limits</h2>
+        <p class="muted">Apply across all keys unless a key enables <strong>No Limit (Bypass Global)</strong>. Set
+            <code>0</code> for Unlimited.</p>
+        <form id="global-limits-form" class="limits-box">
+            <div class="limit-grid">
+                <label class="limit-field">
+                    <span>Max / Key</span>
+                    <input type="number" id="global-key-limit" min="0" max="1000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>Max / IP</span>
+                    <input type="number" id="global-ip-limit" min="0" max="1000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>Window (sec)</span>
+                    <input type="number" id="global-window-sec" min="1" max="86400" value="60">
+                </label>
+                <label class="limit-field">
+                    <span>IP Cooldown (sec)</span>
+                    <input type="number" id="global-ip-cooldown" min="0" max="86400" step="0.5" value="0">
+                </label>
+                <button type="submit" class="btn btn-secondary">Save Global</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Create New API Key</h2>
+        <p class="muted">All generated keys use the clean <code>farid_...</code> prefix with zero hyphens.</p>
+
+        <form id="create-key-form" class="limits-box">
+            <div class="row-form">
+                <input type="text" id="key-name-input" placeholder="Key name (e.g. Farid Laravel App)" required>
+                <select id="key-model-select">
+                    <option value="*">All Models (*)</option>
+                </select>
+            </div>
+            <div class="limit-grid">
+                <label class="limit-field">
+                    <span>Key Max Req</span>
+                    <input type="number" id="key-max-input" min="0" max="1000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>IP Max Req</span>
+                    <input type="number" id="key-ip-max-input" min="0" max="1000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>Window (sec)</span>
+                    <input type="number" id="key-window-input" min="1" max="86400" value="60">
+                </label>
+                <label class="limit-field">
+                    <span>IP Cooldown (sec)</span>
+                    <input type="number" id="key-cooldown-input" min="0" max="86400" step="0.5" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>Daily Req Quota</span>
+                    <input type="number" id="key-daily-req-input" min="0" max="10000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>Daily Token Quota</span>
+                    <input type="number" id="key-daily-tok-input" min="0" max="1000000000" value="0">
+                </label>
+                <label class="limit-field">
+                    <span>IP Allowlist (optional)</span>
+                    <input type="text" id="key-ip-allowlist-input" placeholder="e.g. 203.0.113.10, 10.0.0.0/24">
+                </label>
+                <label class="limit-field">
+                    <span>Expires On (optional)</span>
+                    <input type="date" id="key-expires-input">
+                </label>
+                <label class="checkbox-field">
+                    <input type="checkbox" id="key-bypass-global">
+                    <span>No Limit (Bypass Global)</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Create API Key</button>
+            </div>
+        </form>
+
+        <div id="new-key-box" class="alert alert-success hidden">
+            <div><strong>Copy your API key now (shown only once):</strong></div>
+            <div class="row-form">
+                <code id="new-key-value"></code>
+                <button type="button" id="copy-key-btn" class="btn btn-small">Copy</button>
+                <a href="/docs" class="btn btn-small btn-primary">View API Docs</a>
+            </div>
+        </div>
+
+        <h3>Existing API Keys</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Key Prefix</th>
+                        <th>Allowed Model</th>
+                        <th>Limits / Quotas</th>
+                        <th>Status</th>
+                        <th>Usage</th>
+                        <th>Last Used</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="keys-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="edit-key-modal" class="modal-backdrop hidden">
+    <div class="card modal-card">
+        <div class="row-between">
+            <h3 id="edit-key-name-title" class="modal-title">Edit API Key Limits</h3>
+            <button type="button" id="close-edit-modal-btn" class="btn btn-small btn-secondary">Close</button>
+        </div>
+        <form id="edit-key-form" class="stack">
+            <input type="hidden" id="edit-key-id">
+            <label class="limit-field">
+                <span>Allowed Model</span>
+                <select id="edit-key-model"></select>
+            </label>
+            <div class="limit-grid">
+                <label class="limit-field">
+                    <span>Key Max Req (0 = No Limit)</span>
+                    <input type="number" id="edit-key-max" min="0" max="1000000" required>
+                </label>
+                <label class="limit-field">
+                    <span>IP Max Req (0 = No Limit)</span>
+                    <input type="number" id="edit-key-ip-max" min="0" max="1000000" required>
+                </label>
+                <label class="limit-field">
+                    <span>Window (sec)</span>
+                    <input type="number" id="edit-key-window" min="1" max="86400" required>
+                </label>
+                <label class="limit-field">
+                    <span>IP Cooldown (sec, 0 = Off)</span>
+                    <input type="number" id="edit-key-cooldown" min="0" max="86400" step="0.5" required>
+                </label>
+                <label class="limit-field">
+                    <span>Daily Req Quota (0 = Off)</span>
+                    <input type="number" id="edit-key-daily-req" min="0" max="10000000" required>
+                </label>
+                <label class="limit-field">
+                    <span>Daily Token Quota (0 = Off)</span>
+                    <input type="number" id="edit-key-daily-tok" min="0" max="1000000000" required>
+                </label>
+                <label class="limit-field">
+                    <span>IP Allowlist (IPs/CIDRs)</span>
+                    <input type="text" id="edit-key-ip-allowlist" placeholder="Empty = Any IP">
+                </label>
+                <label class="limit-field">
+                    <span>Expires On</span>
+                    <input type="date" id="edit-key-expires">
+                </label>
+            </div>
+            <label class="checkbox-field">
+                <input type="checkbox" id="edit-key-bypass">
+                <span>No Limit (Bypass Global Limits)</span>
+            </label>
+            <div class="row-actions">
+                <button type="submit" class="btn btn-primary">Save Limits</button>
+                <button type="button" id="cancel-edit-modal-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/api_keys.js" defer></script>
+{% endblock %}

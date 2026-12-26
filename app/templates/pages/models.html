@@ -1,0 +1,76 @@
+{% extends "layouts/base.html" %}
+{% block title %}Models - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+    <div id="toast" class="alert hidden"></div>
+
+    <section class="card">
+        <div class="row-between">
+            <h2>Model Manager</h2>
+            <span id="disk-badge" class="badge">Free Disk: -- GB</span>
+        </div>
+        <p class="muted">
+            Use <code>gemma4:e2b-it-qat</code> for Image Vision + Text, or search any public GGUF model on Hugging Face
+            below.
+        </p>
+
+        <div class="quick-picks">
+            <span class="muted">Presets:</span>
+            <button type="button" class="btn btn-small preset-btn" data-model="gemma4:e2b-it-qat">Gemma 4 E2B QAT
+                (Vision)</button>
+            <button type="button" class="btn btn-small preset-btn" data-model="gemma4:e4b-it-qat">Gemma 4 E4B
+                QAT</button>
+            <button type="button" class="btn btn-small preset-btn" data-model="qwen3:8b">Qwen 3 8B (GPU/16GB)</button>
+        </div>
+
+        <form id="pull-form" class="row-form">
+            <input type="text" id="model-input" value="gemma4:e2b-it-qat" placeholder="gemma4:e2b-it-qat" required>
+            <button type="submit" id="pull-btn" class="btn btn-primary">Install Model</button>
+        </form>
+
+        <div id="pull-progress-box" class="progress-box hidden">
+            <div class="row-between">
+                <span id="pull-status-text">Downloading...</span>
+                <span id="pull-percent-text">0%</span>
+            </div>
+            <div class="progress-track">
+                <div id="pull-progress-bar" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <h3>Installed Models</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model Name</th>
+                        <th>Size</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="models-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Latest GGUF Models on Hugging Face (Live)</h2>
+        <form id="hf-search-form" class="row-form">
+            <input type="text" id="hf-query-input" value="gemma-4"
+                placeholder="Search Hugging Face GGUF (e.g. gemma-4, qwen3)" required>
+            <select id="hf-sort-select">
+                <option value="trendingScore">Trending (Latest Popular)</option>
+                <option value="lastModified">Newest Published</option>
+                <option value="downloads">Most Downloaded</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Search HF</button>
+        </form>
+        <div id="hf-results-box" class="hf-list"></div>
+    </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/models.js" defer></script>
+{% endblock %}

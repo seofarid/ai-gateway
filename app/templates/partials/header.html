@@ -1,0 +1,31 @@
+<header class="topbar">
+    <div class="nav-left">
+        <a href="/dashboard" class="brand-link">
+            <div class="brand-row">
+                <h1>AI Gateway by Farid</h1>
+                <span class="brand-pill">Farid AI Studio</span>
+                <span id="engine-mode-badge" class="badge hide-mobile">
+                    {% if engine_mode == 'vllm' %}vLLM GPU ({{ backend_nodes }}){% else %}Ollama CPU{% endif %}
+                </span>
+            </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="/dashboard" class="nav-tab {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="/models" class="nav-tab {% if active_page == 'models' %}active{% endif %}">Models</a>
+            <a href="/api-keys" class="nav-tab {% if active_page == 'api_keys' %}active{% endif %}">API Keys</a>
+            <a href="/logs" class="nav-tab {% if active_page == 'logs' %}active{% endif %}">Logs</a>
+            <a href="/docs" class="nav-tab {% if active_page == 'docs' %}active{% endif %}">API Docs</a>
+            <a href="/chat" class="nav-tab {% if active_page == 'chat' %}active{% endif %}">Playground</a>
+            <a href="/settings" class="nav-tab {% if active_page == 'settings' %}active{% endif %}">Settings</a>
+        </nav>
+    </div>
+
+    <div class="row-actions">
+        {% if active_page == 'chat' %}
+        <button type="button" id="export-chat-btn" class="btn btn-small">.md</button>
+        <button type="button" id="export-json-btn" class="btn btn-small">.json</button>
+        {% endif %}
+        <button type="button" id="logout-btn" class="btn btn-small btn-secondary">Logout</button>
+    </div>
+</header>

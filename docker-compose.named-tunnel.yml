@@ -1,0 +1,3 @@
+services:
+  tunnel:
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}

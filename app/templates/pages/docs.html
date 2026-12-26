@@ -1,0 +1,99 @@
+{% extends "layouts/base.html" %}
+{% block title %}API Docs - AI Gateway by Farid{% endblock %}
+
+{% block content %}
+<main class="container">
+    <div id="toast" class="alert hidden"></div>
+
+    <section class="card">
+        <div class="row-between">
+            <h2>API Integration Tutorial (OpenAI-Compatible)</h2>
+            <a href="/api-keys" class="btn btn-small btn-primary">Create API Key</a>
+        </div>
+
+        <div class="tutorial-grid">
+            <div class="tutorial-item">
+                <span class="muted">Base URL</span>
+                <code id="api-base-url"></code>
+                {% if custom_domain_cfg and custom_domain_cfg.enabled and custom_domain_cfg.domain %}
+                <span class="muted">Subdomain: <code>https://{{ custom_domain_cfg.domain }}/v1</code></span>
+                {% endif %}
+            </div>
+            <div class="tutorial-item">
+                <span class="muted">Chat &amp; Vision</span>
+                <code>POST /v1/chat/completions</code>
+            </div>
+            <div class="tutorial-item">
+                <span class="muted">Embeddings &amp; Completions</span>
+                <code>POST /v1/embeddings</code>
+            </div>
+            <div class="tutorial-item">
+                <span class="muted">Models &amp; Health</span>
+                <code>GET /v1/models &bull; /health</code>
+            </div>
+        </div>
+
+        <div class="row-form">
+            <input type="text" id="tutorial-key-input"
+                placeholder="Paste your farid_... API key to preview in snippets">
+            <select id="tutorial-model-select"></select>
+            <button type="button" id="copy-tutorial-btn" class="btn btn-secondary">Copy Code</button>
+        </div>
+
+        <div class="code-tabs">
+            <button type="button" class="btn btn-small tab-btn active" data-lang="curl">cURL</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="laravel">Laravel / PHP</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="python">Python</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="javascript">JavaScript</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="vision">Vision API</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="embeddings">Embeddings</button>
+            <button type="button" class="btn btn-small tab-btn" data-lang="completions">Completions</button>
+        </div>
+
+        <pre id="tutorial-code-box" class="output-box"></pre>
+    </section>
+
+    <section class="card">
+        <h2>Rate Limits, Quotas &amp; Error Responses</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>HTTP Code</th>
+                        <th>Meaning</th>
+                        <th>How to Handle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>200</code></td>
+                        <td>Success</td>
+                        <td>Read <code>choices[0].message.content</code> (or SSE chunks when <code>stream: true</code>).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>401</code></td>
+                        <td>Missing / invalid / paused / expired key</td>
+                        <td>Check <code>Authorization: Bearer farid_...</code> and verify key status and expiry.</td>
+                    </tr>
+                    <tr>
+                        <td><code>403</code></td>
+                        <td>Model or IP not allowed</td>
+                        <td>Check Allowed Model and IP Allowlist on the <a href="/api-keys" class="text-link">API Keys</a> page.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>429</code></td>
+                        <td>Rate limit, cooldown, or daily quota reached</td>
+                        <td>Wait the number of seconds shown in the <code>Retry-After</code> response header.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/docs.js" defer></script>
+{% endblock %}
